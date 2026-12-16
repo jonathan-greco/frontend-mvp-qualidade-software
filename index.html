@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Bootstrap (layout e componentes) e Bootstrap Icons, via CDN -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="styles.css">
+
+    <title>Telemetria Geomagnética</title>
+    <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+</head>
+
+<body>
+    <!-- Cabeçalho de informações do sistema -->
+    <header class="cabecalho text-white">
+        <div class="container py-4">
+            <div class="d-flex align-items-center gap-3">
+                <img src="img/logo.svg" alt="" width="56" height="56">
+                <div>
+                    <h1 class="h3 mb-1">Telemetria Geomagnética</h1>
+                    <p class="mb-0 text-white-50">
+                        Classificação do nível de risco geomagnético de observações de telemetria de satélites.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container my-4">
+        <!-- Avisos (sucesso e erro) -->
+        <div id="avisos" aria-live="polite"></div>
+
+        <div class="row g-4">
+            <!-- Formulário para classificar uma nova observação -->
+            <section class="col-lg-7">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header fw-semibold">
+                        <i class="bi bi-plus-circle me-1"></i> Nova observação
+                    </div>
+                    <div class="card-body">
+                        <p class="text-body-secondary small">
+                            Preencha os dados da observação e clique em <strong>Classificar</strong>.
+                            O modelo de Machine Learning da API devolve o nível de risco previsto.
+                        </p>
+                        <form id="formObservacao" novalidate>
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label for="identificador" class="form-label">Identificador</label>
+                                    <input type="text" class="form-control" id="identificador"
+                                           placeholder="SAT-042-2027-03" maxlength="50" required>
+                                    <div class="invalid-feedback">Informe um identificador de até 50 caracteres.</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="orbital_sector" class="form-label">Setor orbital</label>
+                                    <select class="form-select" id="orbital_sector" required>
+                                        <option value="">Carregando...</option>
+                                    </select>
+                                    <div class="invalid-feedback">Selecione um setor orbital.</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="solar_cycle_phase" class="form-label">Fase do ciclo solar</label>
+                                    <select class="form-select" id="solar_cycle_phase" required>
+                                        <option value="">Carregando...</option>
+                                    </select>
+                                    <div class="invalid-feedback">Selecione uma fase do ciclo solar.</div>
+                                </div>
+                                <!-- Os campos numéricos são montados pelo scripts.js, com os limites vindos da API -->
+                                <div id="camposNumericos" class="row g-3 m-0 p-0"></div>
+                            </div>
+                            <div class="d-flex gap-2 mt-4">
+                                <button type="submit" id="btnClassificar" class="btn btn-primary">
+                                    <i class="bi bi-cpu me-1"></i> Classificar
+                                </button>
+                                <button type="button" id="btnExemplo" class="btn btn-outline-secondary">
+                                    Preencher exemplo
+                                </button>
+                                <button type="reset" class="btn btn-outline-secondary">Limpar</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Resultado da última classificação e busca por identificador -->
+            <section class="col-lg-5 d-flex flex-column gap-4">
+                <div class="card shadow-sm">
+                    <div class="card-header fw-semibold">
+                        <i class="bi bi-clipboard-data me-1"></i> Resultado
+                    </div>
+                    <div class="card-body" id="resultado">
+                        <p class="text-body-secondary mb-0">
+                            O risco previsto aparece aqui depois de classificar ou buscar uma observação.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm">
+                    <div class="card-header fw-semibold">
+                        <i class="bi bi-search me-1"></i> Buscar observação
+                    </div>
+                    <div class="card-body">
+                        <form id="formBusca" class="input-group" novalidate>
+                            <input type="text" class="form-control" id="buscaIdentificador"
+                                   placeholder="Identificador" maxlength="50" required>
+                            <button type="submit" class="btn btn-outline-primary">Buscar</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Tabela com as observações já classificadas -->
+        <section class="card shadow-sm mt-4" id="secaoTabela">
+            <div class="card-header d-flex align-items-center">
+                <span class="fw-semibold"><i class="bi bi-table me-1"></i> Observações classificadas</span>
+                <span id="totalObservacoes" class="badge text-bg-light ms-2">0</span>
+                <button type="button" id="btnAtualizar" class="btn btn-sm btn-outline-secondary ms-auto">
+                    <i class="bi bi-arrow-clockwise"></i> Atualizar
+                </button>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover table-sm align-middle mb-0" id="tabelaObservacoes">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Identificador</th>
+                            <th>Setor orbital</th>
+                            <th>Fase do ciclo solar</th>
+                            <th class="text-end">Campo (nT)</th>
+                            <th class="text-end">Polo (km/ano)</th>
+                            <th class="text-end">Falhas/mês</th>
+                            <th class="text-end">Desvio GPS (m)</th>
+                            <th class="text-end">Radiação solar</th>
+                            <th class="text-end">Vulnerab. rede</th>
+                            <th>Risco</th>
+                            <th class="text-center">Remover</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td colspan="11" class="text-center text-body-secondary py-3">Carregando...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer class="text-center text-body-secondary small py-4">
+        MVP de Qualidade de Software, Segurança e Sistemas Inteligentes · Pós-Graduação em Engenharia de Software · PUC-Rio
+    </footer>
+
+    <!-- Janela de confirmação da remoção -->
+    <div class="modal fade" id="modalRemover" tabindex="-1" aria-labelledby="tituloModalRemover" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="tituloModalRemover">Remover observação</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    Tem certeza de que deseja remover a observação <strong id="idRemover"></strong>?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-danger" id="btnConfirmarRemocao">Remover</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="scripts.js"></script>
+</body>
+
+</html>

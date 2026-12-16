@@ -1,0 +1,61 @@
+/* Ajustes visuais sobre o Bootstrap */
+
+body {
+    background-color: #f4f6fa;
+}
+
+.cabecalho {
+    background: linear-gradient(135deg, #0b1d3a 0%, #1c3d72 100%);
+}
+
+/* Cores dos níveis de risco previstos pelo modelo */
+.risco {
+    font-size: 0.85rem;
+    min-width: 5.5rem;
+}
+
+.risco-low {
+    background-color: #198754;
+    color: #fff;
+}
+
+.risco-moderate {
+    background-color: #ffc107;
+    color: #212529;
+}
+
+.risco-high {
+    background-color: #fd7e14;
+    color: #fff;
+}
+
+.risco-critical {
+    background-color: #dc3545;
+    color: #fff;
+}
+
+.resultado-risco {
+    font-size: 1.4rem;
+    padding: 0.5rem 1rem;
+}
+
+#tabelaObservacoes {
+    font-size: 0.875rem;
+}
+
+#tabelaObservacoes th,
+#tabelaObservacoes td:first-child,
+#tabelaObservacoes td.text-end,
+#tabelaObservacoes td:nth-last-child(-n + 2) {
+    white-space: nowrap;
+}
+
+#tabelaObservacoes th {
+    white-space: normal;
+}
+
+/* Destaca a linha recém-classificada ou encontrada na busca */
+#tabelaObservacoes tr.destaque > td {
+    background-color: #e7f1ff;
+    transition: background-color 0.6s ease;
+}
