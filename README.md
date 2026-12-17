@@ -34,7 +34,7 @@ Os detalhes do treinamento e dos resultados estão no
 | Monta as listas de seleção e os limites dos campos numéricos | `GET /opcoes` |
 | Classifica uma nova observação e mostra o nível de risco previsto pelo modelo | `POST /observacao` |
 | Lista as observações já classificadas | `GET /observacoes` |
-| Busca uma observação pelo identificador | `GET /observacao?identificador=` |
+| Mostra uma observação no quadro **Resultado** ao clicar no identificador na tabela | `GET /observacao?identificador=` |
 | Remove uma observação (com confirmação) | `DELETE /observacao?identificador=` |
 
 Outros detalhes:
@@ -42,14 +42,13 @@ Outros detalhes:
 - Os campos são validados no navegador (obrigatórios, faixas numéricas e inteiros) antes de chamar a API.
 - Os erros da API aparecem na tela: identificador repetido (409), observação não encontrada (404) e
   dados inválidos (422, com a lista de campos com problema).
-- O botão **Preencher exemplo** completa o formulário com uma observação válida, para a demonstração.
+- Na tabela de observações, o identificador é um link que carrega os dados da observação no quadro **Resultado**.
 - Os níveis de risco aparecem com cores: Baixo (Low), Moderado (Moderate), Alto (High) e Crítico (Critical).
 
 ## Como preencher o formulário
 
 Todos os campos são obrigatórios. As listas de seleção e os limites dos campos numéricos vêm da própria
-API (`GET /opcoes`), e a página avisa quando um valor está fora da faixa aceita. O botão
-**Preencher exemplo** completa o formulário com valores válidos.
+API (`GET /opcoes`), e a página avisa quando um valor está fora da faixa aceita.
 
 | Campo | O que informar | Valores aceitos | Exemplo |
 | --- | --- | --- | --- |

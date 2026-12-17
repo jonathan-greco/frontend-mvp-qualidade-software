@@ -20,18 +20,6 @@ const CAMPOS_NUMERICOS = [
   { nome: 'grid_vulnerability_score', rotulo: 'Vulnerabilidade da rede', passo: '0.01' },
 ];
 
-/* Observação de exemplo, para facilitar a demonstração */
-const EXEMPLO = {
-  orbital_sector: 'South Atlantic Anomaly (SAA)',
-  solar_cycle_phase: 'Rising Activity Phase',
-  geomagnetic_field_strength_nt: 24000,
-  pole_shift_velocity_km_yr: 37.5,
-  monthly_satellite_glitches: 6,
-  gps_signal_deviation_meters: 6.5,
-  solar_radiation_flux_index: 70,
-  grid_vulnerability_score: 65,
-};
-
 /* Tradução dos níveis de risco devolvidos pelo modelo */
 const RISCOS = {
   Low: 'Baixo',
@@ -185,9 +173,12 @@ const carregarLista = async (identificadorDestaque = null) => {
     if (dados.observacoes.length === 0) {
       mostrarTabelaVazia('Nenhuma observação classificada ainda.');
     }
-    document.getElementById('totalObservacoes').textContent = dados.observacoes.length;
+    const total = dados.observacoes.length;
+    document.getElementById('totalObservacoes').textContent = `${total} ${total === 1 ? 'observação' : 'observações'}`;
   } catch (erro) {
+    corpo.replaceChildren();
     mostrarTabelaVazia('Não foi possível carregar as observações.');
+    document.getElementById('totalObservacoes').textContent = 'Total indisponível';
     console.error('Erro ao carregar a lista:', erro);
   }
 };
@@ -214,7 +205,19 @@ const inserirLinha = (obs, destacar = false) => {
   linha.dataset.identificador = obs.identificador;
   if (destacar) linha.classList.add('destaque');
 
-  [obs.identificador, obs.orbital_sector, obs.solar_cycle_phase].forEach((texto) => {
+  // O identificador é um link que carrega a observação no painel "Resultado"
+  const link = document.createElement('a');
+  link.href = '#resultado';
+  link.className = 'link-identificador';
+  link.title = `Ver ${obs.identificador} no painel Resultado`;
+  link.textContent = obs.identificador;
+  link.addEventListener('click', (evento) => {
+    evento.preventDefault();
+    carregarObservacao(obs.identificador, 'Observação selecionada na tabela');
+  });
+  linha.insertCell().appendChild(link);
+
+  [obs.orbital_sector, obs.solar_cycle_phase].forEach((texto) => {
     linha.insertCell().textContent = texto;
   });
   CAMPOS_NUMERICOS.forEach((campo) => {
@@ -237,7 +240,7 @@ const inserirLinha = (obs, destacar = false) => {
 
 /*
   --------------------------------------------------------------------------------------
-  Função para mostrar o resultado de uma observação (classificada ou buscada)
+  Função para mostrar o resultado de uma observação (classificada ou selecionada na tabela)
   --------------------------------------------------------------------------------------
 */
 const mostrarResultado = (obs, titulo) => {
@@ -330,30 +333,18 @@ const classificar = async (evento) => {
   }
 };
 
-const preencherExemplo = () => {
-  const sufixo = Date.now().toString().slice(-5);
-  document.getElementById('identificador').value = `SAT-EX-${sufixo}`;
-  Object.entries(EXEMPLO).forEach(([campo, valor]) => {
-    document.getElementById(campo).value = valor;
-  });
-};
-
 /*
   --------------------------------------------------------------------------------------
   Função para buscar uma observação pelo identificador via requisição GET
+  e mostrar os dados no painel "Resultado" (usada pelo link da tabela)
   --------------------------------------------------------------------------------------
 */
-const buscar = async (evento) => {
-  evento.preventDefault();
-  const identificador = document.getElementById('buscaIdentificador').value.trim();
-  if (!identificador) {
-    mostrarAviso('Informe o identificador a buscar.', 'warning');
-    return;
-  }
+const carregarObservacao = async (identificador, titulo) => {
   try {
     const obs = await chamarApi(`/observacao?identificador=${encodeURIComponent(identificador)}`);
-    mostrarResultado(obs, 'Observação encontrada');
+    mostrarResultado(obs, titulo);
     document.getElementById('avisos').replaceChildren();
+    document.getElementById('resultado').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   } catch (erro) {
     mostrarAviso(erro.message, erro.status === 404 ? 'warning' : 'danger', erro.detalhes);
   }
@@ -396,8 +387,5 @@ document.addEventListener('DOMContentLoaded', () => {
   const form = document.getElementById('formObservacao');
   form.addEventListener('submit', classificar);
   form.addEventListener('reset', () => form.classList.remove('was-validated'));
-  document.getElementById('btnExemplo').addEventListener('click', preencherExemplo);
-  document.getElementById('formBusca').addEventListener('submit', buscar);
-  document.getElementById('btnAtualizar').addEventListener('click', () => carregarLista());
   document.getElementById('btnConfirmarRemocao').addEventListener('click', removerObservacao);
 });
