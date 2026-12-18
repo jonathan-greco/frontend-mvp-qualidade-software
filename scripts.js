@@ -1,16 +1,5 @@
-/*
-  --------------------------------------------------------------------------------------
-  Endereço da API (back-end). Altere aqui se a API rodar em outro host ou porta.
-  --------------------------------------------------------------------------------------
-*/
 const API_URL = 'http://127.0.0.1:5000';
 
-/*
-  --------------------------------------------------------------------------------------
-  Campos numéricos da observação: nome na API, rótulo, passo e se é inteiro.
-  Os limites (mínimo e máximo) vêm da rota GET /opcoes.
-  --------------------------------------------------------------------------------------
-*/
 const CAMPOS_NUMERICOS = [
   { nome: 'geomagnetic_field_strength_nt', rotulo: 'Campo geomagnético (nT)', passo: '0.01' },
   { nome: 'pole_shift_velocity_km_yr', rotulo: 'Deslocamento do polo (km/ano)', passo: '0.01' },
@@ -30,12 +19,6 @@ const RISCOS = {
 
 let identificadorParaRemover = null;
 
-/*
-  --------------------------------------------------------------------------------------
-  Função genérica para chamar a API. Devolve o JSON da resposta ou lança um erro
-  com a mensagem enviada pela API ({"message": ..., "detalhes": [...]}).
-  --------------------------------------------------------------------------------------
-*/
 const chamarApi = async (caminho, opcoes = {}) => {
   let resposta;
   try {
@@ -53,8 +36,7 @@ const chamarApi = async (caminho, opcoes = {}) => {
   return dados;
 };
 
-/*
-  --------------------------------------------------------------------------------------
+/* --------------------------------------------------------------------------------------
   Função para mostrar um aviso (sucesso, erro ou alerta) no topo da página
   --------------------------------------------------------------------------------------
 */
@@ -91,8 +73,7 @@ const mostrarAviso = (mensagem, tipo = 'danger', detalhes = null) => {
   avisos.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 };
 
-/*
-  --------------------------------------------------------------------------------------
+/* --------------------------------------------------------------------------------------
   Função para criar o selo colorido de um nível de risco
   --------------------------------------------------------------------------------------
 */
@@ -103,8 +84,7 @@ const criarSeloRisco = (risco, classesExtras = '') => {
   return selo;
 };
 
-/*
-  --------------------------------------------------------------------------------------
+/*--------------------------------------------------------------------------------------
   Função para montar o formulário com os valores aceitos pela API (GET /opcoes)
   --------------------------------------------------------------------------------------
 */
@@ -159,8 +139,7 @@ const carregarOpcoes = async () => {
   }
 };
 
-/*
-  --------------------------------------------------------------------------------------
+/*--------------------------------------------------------------------------------------
   Função para obter a lista de observações do servidor via requisição GET
   --------------------------------------------------------------------------------------
 */
@@ -178,7 +157,7 @@ const carregarLista = async (identificadorDestaque = null) => {
   } catch (erro) {
     corpo.replaceChildren();
     mostrarTabelaVazia('Não foi possível carregar as observações.');
-    document.getElementById('totalObservacoes').textContent = 'Total indisponível';
+    document.getElementById('totalObservacoes').textContent = '0 observações';
     console.error('Erro ao carregar a lista:', erro);
   }
 };
@@ -192,9 +171,8 @@ const mostrarTabelaVazia = (mensagem) => {
   celula.textContent = mensagem;
 };
 
-/*
-  --------------------------------------------------------------------------------------
-  Função para inserir uma observação na tabela, com o risco e o botão de remover
+/* --------------------------------------------------------------------------------------
+  Função que insere uma observação na tabela, com o risco e o botão de remover
   --------------------------------------------------------------------------------------
 */
 const formatarNumero = (valor) => Number(valor).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
@@ -238,10 +216,9 @@ const inserirLinha = (obs, destacar = false) => {
   celulaRemover.appendChild(botao);
 };
 
-/*
-  --------------------------------------------------------------------------------------
-  Função para mostrar o resultado de uma observação (classificada ou selecionada na tabela)
-  --------------------------------------------------------------------------------------
+/* -------------------------------------------------
+  Função que  mostra o resultado de uma observação 
+  ----------------------------------------------------
 */
 const mostrarResultado = (obs, titulo) => {
   const resultado = document.getElementById('resultado');
@@ -280,10 +257,9 @@ const mostrarResultado = (obs, titulo) => {
   resultado.append(cabecalho, identificador, risco, dados);
 };
 
-/*
-  --------------------------------------------------------------------------------------
+/* -----------------------------------------------------------------
   Função para classificar uma nova observação via requisição POST
-  --------------------------------------------------------------------------------------
+  ----------------------------------------------------------------
 */
 const lerFormulario = () => {
   const observacao = {
@@ -333,11 +309,10 @@ const classificar = async (evento) => {
   }
 };
 
-/*
-  --------------------------------------------------------------------------------------
+/*  ----------------------------------------------------------------------
   Função para buscar uma observação pelo identificador via requisição GET
-  e mostrar os dados no painel "Resultado" (usada pelo link da tabela)
-  --------------------------------------------------------------------------------------
+  e mostrar os dados no painel "Resultado" 
+    --------------------------------------------------------------------
 */
 const carregarObservacao = async (identificador, titulo) => {
   try {
@@ -350,8 +325,7 @@ const carregarObservacao = async (identificador, titulo) => {
   }
 };
 
-/*
-  --------------------------------------------------------------------------------------
+/* --------------------------------------------------------------------------------------
   Funções para remover uma observação via requisição DELETE, após confirmação
   --------------------------------------------------------------------------------------
 */
@@ -375,10 +349,9 @@ const removerObservacao = async () => {
   }
 };
 
-/*
-  --------------------------------------------------------------------------------------
-  Carregamento inicial: opções do formulário, lista de observações e eventos
-  --------------------------------------------------------------------------------------
+/* ---------------------
+  Carregamento inicial
+  ----------------------
 */
 document.addEventListener('DOMContentLoaded', () => {
   carregarOpcoes();

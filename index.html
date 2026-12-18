@@ -14,7 +14,6 @@
 </head>
 
 <body>
-    <!-- Cabeçalho de informações do sistema -->
     <header class="cabecalho text-white">
         <div class="container py-4">
             <div class="d-flex align-items-center gap-3">
@@ -50,7 +49,7 @@
                                 <div class="col-12">
                                     <label for="identificador" class="form-label">Identificador</label>
                                     <input type="text" class="form-control" id="identificador"
-                                           placeholder="SAT-042-2027-03" maxlength="50" required>
+                                           placeholder="Ex: SAT-042-2027-03" maxlength="50" required>
                                     <div class="invalid-feedback">Informe um identificador de até 50 caracteres.</div>
                                 </div>
                                 <div class="col-md-6">
@@ -67,7 +66,6 @@
                                     </select>
                                     <div class="invalid-feedback">Selecione uma fase do ciclo solar.</div>
                                 </div>
-                                <!-- Os campos numéricos são montados pelo scripts.js, com os limites vindos da API -->
                                 <div id="camposNumericos" class="row g-3 m-0 p-0"></div>
                             </div>
                             <div class="d-flex gap-2 mt-4">
@@ -98,8 +96,7 @@
         <section class="card shadow-sm mt-4" id="secaoTabela">
             <div class="card-header d-flex align-items-center">
                 <span class="fw-semibold"><i class="bi bi-table me-1"></i> Observações classificadas</span>
-                <!-- Total de linhas da tabela, atualizado pelo scripts.js -->
-                <span id="totalObservacoes" class="badge rounded-pill text-bg-secondary ms-auto">0 observações</span>
+                <span id="totalObservacoes" class="ms-auto">0 observações</span>
             </div>
             <div class="table-responsive">
                 <table class="table table-hover table-sm align-middle mb-0" id="tabelaObservacoes">
