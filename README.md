@@ -97,7 +97,7 @@ Necessário que a [API Telemetria Geomagnética de Classificação de Riscos](ht
 
 ## Como executar
 
-Abra o arquivo `index.html` na raiz do diretório do projeto (basta um duplo clique).
+Abra o arquivo `index.html` na raiz do diretório do projeto em algum navegador. Não há a necessidade de executá-lo algum serviço via terminal.
 
 
 ## Autor
